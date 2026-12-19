@@ -126,10 +126,6 @@
 | 13 | FastAPI / Flask | FastAPI + Jinja2-шаблоны, формы, сессии в cookie, статика, Pydantic-схемы, JSON API и `/docs` |
 | 14 | Введение в ML | Линейная регрессия для прогноза трат до конца месяца, R², сравнение с наивным средним темпом, интерпретация тренда |
 
-## Исследование рынка аналогов
-
-В папке [`analysis/`](analysis/README.md) сохранено исследование рынка приложений-аналогов (14 продуктов): [ноутбук](analysis/FinGame_analysis.ipynb), [HTML-версия](analysis/FinGame_analysis.html), [PDF-версия](analysis/FinGame_analysis.pdf) и [датасет](analysis/data/analogs_market.csv). Анализ описывает существующие продукты, а не данные FinGame.
-
 ## Архитектура
 
 ```text
@@ -165,10 +161,9 @@ fingame/
 │   └── static/              # style.css, app.js, favicon.svg
 ├── data/
 │   └── fingame.db           # SQLite (создаётся автоматически, в .gitignore)
-├── analysis/                # исследование рынка аналогов: ноутбук, PDF, датасет
 ├── docs/                    # скриншоты для README
-├── Аналоги.txt              # исходные заметки по конкурентам
-├── MOCK_DATA (1).csv        # старый учебный набор (в анализе не используется)
+├── Аналоги.txt              # заметки по приложениям-аналогам
+├── MOCK_DATA (1).csv        # учебный набор данных
 ├── scripts/seed_demo.py     # демо-аккаунт demo / demo123
 ├── tests/                   # test_core.py, test_analytics.py, test_web.py, test_api.py
 ├── requirements.txt
