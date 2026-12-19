@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% from "_pet.html" import pet_stage %}
+{% block title %}Гардероб — FinGame{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <span class="eyebrow">Гардероб питомца</span>
+    <h1>Наряди {{ pet.name }}</h1>
+    <p class="lead-sm">Выполняй ежедневные задания, копи монетки и покупай аксессуары. На питомца можно надеть по одному предмету в каждый слот.</p>
+  </div>
+  <div class="head-badges">
+    <span class="pill pill-gold big">🪙 {{ user.coins }} монет</span>
+    <a class="btn btn-ghost btn-sm" href="/dashboard">← В дневник</a>
+  </div>
+</div>
+
+<div class="shop-layout">
+  <aside class="card shop-pet">
+    <span class="eyebrow">Примерка</span>
+    <h2>{{ pet.name }}</h2>
+    <div class="pet-showcase">
+      {{ pet_stage(pet_info.mood, equipped, 'medium') }}
+    </div>
+    <p class="pet-quote">«{{ pet_info.quote }}»</p>
+    <div class="equipped-list">
+      {% for slot, label in slot_names.items() %}
+        <div class="equipped-row">
+          <span>{{ label|capitalize }}</span>
+          {% if equipped.get(slot) %}
+            <b>{{ equipped.get(slot).emoji }} {{ equipped.get(slot).name }}</b>
+          {% else %}
+            <span class="muted">пусто</span>
+          {% endif %}
+        </div>
+      {% endfor %}
+    </div>
+    <p class="hint">Не хватает монет? Записывай траты и забирай награды заданий в <a href="/dashboard">дневнике</a>.</p>
+  </aside>
+
+  <section class="shop-grid">
+    {% for item in items %}
+      {% set a = item.accessory %}
+      <article class="card shop-item {% if item.equipped %}is-equipped{% elif item.owned %}is-owned{% endif %}">
+        <div class="shop-emoji">{{ a.emoji }}</div>
+        <h3>{{ a.name }}</h3>
+        <p class="shop-slot">Слот: {{ slot_names[a.slot] }}</p>
+        <div class="shop-foot">
+          {% if item.owned %}
+            <span class="pill pill-green">Куплено</span>
+            <form method="post" action="/shop/{{ a.key }}/toggle">
+              <button class="btn btn-sm {% if item.equipped %}btn-ghost{% else %}btn-primary{% endif %}" type="submit">
+                {% if item.equipped %}Снять{% else %}Надеть{% endif %}
+              </button>
+            </form>
+          {% else %}
+            <span class="price">🪙 {{ a.price }}</span>
+            <form method="post" action="/shop/{{ a.key }}/buy">
+              <button class="btn btn-sm btn-warm" type="submit" {% if not item.affordable %}disabled{% endif %}
+                title="{% if item.affordable %}Купить аксессуар{% else %}Не хватает монет{% endif %}">
+                {% if item.affordable %}Купить{% else %}Мало монет{% endif %}
+              </button>
+            </form>
+          {% endif %}
+        </div>
+      </article>
+    {% endfor %}
+  </section>
+</div>
+{% endblock %}

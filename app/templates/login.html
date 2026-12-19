@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Вход — FinGame{% endblock %}
+
+{% block content %}
+<section class="auth-wrap">
+  <div class="card auth-card">
+    <span class="eyebrow">Вход в аккаунт</span>
+    <h1>С возвращением!</h1>
+    <p class="muted">Введи логин и пароль, чтобы вернуться к дневнику трат и питомцу.</p>
+    <form method="post" action="/login" class="form-stack">
+      <label class="field">
+        <span>Логин</span>
+        <input type="text" name="username" required autocomplete="username" placeholder="твой логин">
+      </label>
+      <label class="field">
+        <span>Пароль</span>
+        <input type="password" name="password" required autocomplete="current-password" placeholder="твой пароль">
+      </label>
+      <button class="btn btn-primary btn-block" type="submit">Войти</button>
+    </form>
+    <p class="auth-note">Ещё нет аккаунта? <a href="/register">Зарегистрироваться</a></p>
+    <p class="auth-note muted">Для быстрого знакомства: <b>demo</b> / <b>demo123</b></p>
+  </div>
+</section>
+{% endblock %}

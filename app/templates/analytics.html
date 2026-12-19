@@ -1,0 +1,176 @@
+{% extends "base.html" %}
+{% block title %}Аналитика трат — FinGame{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <span class="eyebrow">Аналитика · pandas + numpy + matplotlib</span>
+    <h1>Куда уходят деньги</h1>
+    <p class="lead-sm">Разбивка по категориям, дисциплина по дням и прогноз трат до конца месяца.</p>
+  </div>
+  <div class="head-badges">
+    <a class="btn btn-sm btn-ghost" href="/export/expenses.csv">Экспорт CSV</a>
+    <a class="btn btn-sm btn-ghost" href="/export/expenses.json">Экспорт JSON</a>
+  </div>
+</div>
+
+<div class="period-tabs" role="navigation" aria-label="Период анализа">
+  {% for p, label in period_options %}
+    <a class="period-tab {% if period == p|string %}active{% endif %}" href="/analytics?period={{ p }}">{{ label }}</a>
+  {% endfor %}
+</div>
+
+<div class="stat-grid">
+  <article class="card stat-card">
+    <span class="stat-label">Потрачено за период</span>
+    <strong class="stat-value">{{ analysis.total|money }} ₽</strong>
+    <span class="stat-sub">{{ analysis.count }} трат{% if analysis.active_days %} · {{ analysis.active_days }} дн. с тратами{% endif %}</span>
+  </article>
+  <article class="card stat-card">
+    <span class="stat-label">В среднем в день</span>
+    <strong class="stat-value">{{ analysis.avg_per_calendar_day|money }} ₽</strong>
+    <span class="stat-sub">лимит {{ analysis.daily_limit|money }} ₽/день</span>
+  </article>
+  <article class="card stat-card">
+    <span class="stat-label">Дней в лимите</span>
+    <strong class="stat-value">{{ analysis.within_share|round(0)|int }}%</strong>
+    <span class="stat-sub">{{ analysis.within_days }} из {{ analysis.active_days }} дней с тратами</span>
+  </article>
+  <article class="card stat-card">
+    <span class="stat-label">Главная статья расходов</span>
+    {% if analysis.top_category %}
+      <strong class="stat-value stat-value-sm">{{ analysis.top_category.emoji }} {{ analysis.top_category.name }}</strong>
+      <span class="stat-sub">{{ analysis.top_category.amount|money }} ₽ · {{ analysis.top_category.share }}% расходов</span>
+    {% else %}
+      <strong class="stat-value stat-value-sm">Пока пусто</strong>
+      <span class="stat-sub">добавь траты в дневнике</span>
+    {% endif %}
+  </article>
+</div>
+
+<div class="analytics-grid">
+  <article class="card chart-card">
+    <div class="card-head">
+      <div>
+        <span class="eyebrow">Структура расходов</span>
+        <h2>Куда уходит основная часть бюджета</h2>
+      </div>
+    </div>
+    {% if charts.category %}
+      <img class="chart-img" src="data:image/png;base64,{{ charts.category }}" alt="Кольцевая диаграмма расходов по категориям">
+      <ul class="legend-list">
+        {% for c in analysis.categories %}
+          <li>
+            <span class="legend-dot" style="background: {{ c.color }}"></span>
+            <span class="legend-name">{{ c.emoji }} {{ c.name }}</span>
+            <span class="legend-val">{{ c.amount|money }} ₽</span>
+            <b class="legend-share">{{ c.share }}%</b>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <div class="empty-note">
+        <span class="empty-emoji">🍩</span>
+        <p>За выбранный период трат нет. Запиши расходы в <a href="/dashboard">дневнике</a>, и здесь появится диаграмма.</p>
+      </div>
+    {% endif %}
+  </article>
+
+  <article class="card chart-card">
+    <div class="card-head">
+      <div>
+        <span class="eyebrow">Динамика по дням</span>
+        <h2>Траты и дневной лимит</h2>
+      </div>
+    </div>
+    {% if charts.daily %}
+      <img class="chart-img" src="data:image/png;base64,{{ charts.daily }}" alt="Столбчатая диаграмма трат по дням с линией лимита">
+      <p class="hint">Зелёные столбцы — дни в пределах лимита, оранжевые — перерасход. Пунктир — лимит {{ analysis.daily_limit|money }} ₽.</p>
+    {% else %}
+      <div class="empty-note">
+        <span class="empty-emoji">📈</span>
+        <p>За последние дни пока нет трат для графика. Самое время записать первые расходы!</p>
+      </div>
+    {% endif %}
+  </article>
+</div>
+
+<div class="analytics-grid">
+  <article class="card forecast-card">
+    <div class="card-head">
+      <div>
+        <span class="eyebrow">Прогноз · линейная регрессия numpy</span>
+        <h2>Сколько уйдёт до конца месяца</h2>
+      </div>
+      {% if forecast.has_data %}
+        <span class="pill {% if forecast.over_month_limit %}pill-red{% else %}pill-green{% endif %}">
+          {% if forecast.over_month_limit %}Выше ориентира{% else %}В пределах ориентира{% endif %}
+        </span>
+      {% endif %}
+    </div>
+    {% if forecast.has_data %}
+      <div class="forecast-numbers">
+        <div class="forecast-box">
+          <span class="stat-label">По среднему темпу</span>
+          <strong class="stat-value">{{ forecast.forecast_avg|money }} ₽</strong>
+          <span class="stat-sub">{{ forecast.daily_avg|money }} ₽/день · осталось {{ forecast.remaining_days }} дн.</span>
+        </div>
+        <div class="forecast-box">
+          <span class="stat-label">По линейной регрессии</span>
+          <strong class="stat-value">{{ forecast.forecast_linear|money }} ₽</strong>
+          <span class="stat-sub">тренд {{ '%+.0f'|format(forecast.slope) }} ₽/день · R² = {{ forecast.r2 }}</span>
+        </div>
+      </div>
+      <div class="month-progress">
+        <div class="cat-bar-top">
+          <span>Уже потрачено в этом месяце: <b>{{ forecast.spent_this_month|money }} ₽</b></span>
+          <span>ориентир на месяц: <b>{{ forecast.month_limit|money }} ₽</b> ({{ analysis.daily_limit|money }} ₽ × {{ forecast.days_in_month }} дн.)</span>
+        </div>
+        {% set used = (forecast.spent_this_month / forecast.month_limit * 100) if forecast.month_limit else 0 %}
+        <div class="bar bar-lg"><span class="bar-fill {% if used > 100 %}fill-red{% else %}fill-green{% endif %}" style="width: {{ [used, 100]|min }}%"></span></div>
+      </div>
+      <p class="hint">Регрессия построена по дневным суммам за последние 14 дней. Это ориентир, а не инвестиционная рекомендация: один крупный платёж может изменить прогноз.</p>
+    {% else %}
+      <div class="empty-note">
+        <span class="empty-emoji">🔮</span>
+        <p>Прогноз появится, когда в этом месяце будут записаны первые траты. Пока данных для регрессии не хватает.</p>
+      </div>
+    {% endif %}
+  </article>
+
+  <article class="card insights-card">
+    <div class="card-head">
+      <div>
+        <span class="eyebrow">Выводы</span>
+        <h2>Что говорят цифры</h2>
+      </div>
+    </div>
+    {% if insights %}
+      <ul class="insight-list">
+        {% for tip in insights %}
+          <li><span class="insight-bullet">💡</span><span>{{ tip }}</span></li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="hint">Записывай траты — и здесь появятся персональные наблюдения о твоём бюджете.</p>
+    {% endif %}
+    {% if analysis.biggest_expense %}
+      <div class="biggest">
+        <span class="eyebrow">Самая крупная трата за период</span>
+        <p><b>{{ analysis.biggest_expense.emoji }} {{ analysis.biggest_expense.amount|money }} ₽</b> — {{ analysis.biggest_expense.category }}, {{ analysis.biggest_expense.day }}</p>
+      </div>
+    {% endif %}
+    <div class="rates-line">
+      {% if rates.rates %}
+        <span class="eyebrow">Курсы ЦБ РФ</span>
+        <p>
+          {% if rates.rates.get('USD') %}$ {{ rates.rates.USD }} ₽{% endif %}
+          {% if rates.rates.get('EUR') %} · € {{ rates.rates.EUR }} ₽{% endif %}
+          {% if rates.rates.get('CNY') %} · ¥ {{ rates.rates.CNY }} ₽{% endif %}
+        </p>
+        <span class="hint">{{ rates.note }}</span>
+      {% endif %}
+    </div>
+  </article>
+</div>
+{% endblock %}

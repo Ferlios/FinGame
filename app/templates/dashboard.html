@@ -1,0 +1,274 @@
+{% extends "base.html" %}
+{% from "_pet.html" import pet_stage %}
+{% block title %}Дневник — FinGame{% endblock %}
+
+{% block content %}
+{% set icons = {
+  'first_expense': '📝',
+  'three_expenses': '🧾',
+  'within_limit': '🎯',
+  'note_expense': '💬',
+  'play_pet': '🎾'
+} %}
+
+<div class="page-head">
+  <div>
+    <span class="eyebrow">{{ today.strftime('%d.%m.%Y') }} · дневник трат</span>
+    <h1>Привет, {{ user.username }}!</h1>
+  </div>
+  <div class="head-badges">
+    <span class="pill pill-soft">🪙 <span data-coins>{{ user.coins }}</span> монет</span>
+    <span class="pill {% if status.state == 'over' %}pill-red{% elif status.state == 'within' %}pill-green{% else %}pill-soft{% endif %}">
+      {% if status.state == 'over' %}Перерасход
+      {% elif status.state == 'within' %}В лимите
+      {% else %}День только начинается{% endif %}
+    </span>
+  </div>
+</div>
+
+<div class="dash-grid">
+  <article class="card pet-card">
+    <div class="pet-card-top">
+      <div>
+        <span class="eyebrow">Твой питомец</span>
+        <h2>{{ pet.name }}</h2>
+      </div>
+      <span class="mood-label mood-{{ pet_info.mood }}">
+        {% if pet_info.mood == 'happy' %}😊{% elif pet_info.mood == 'sad' %}😿{% else %}🙂{% endif %}
+        {{ pet_info.label }}
+      </span>
+    </div>
+
+    <div class="pet-showcase">
+      {{ pet_stage(pet_info.mood, equipped, 'medium') }}
+      <p class="pet-quote">«{{ pet_info.quote }}»</p>
+    </div>
+
+    <div class="pet-stats">
+      <div class="stat-row">
+        <span class="stat-name">🍎 Сытость</span>
+        <div class="bar"><span style="width: {{ pet.satiety }}%" class="bar-fill bar-satiety"></span></div>
+        <span class="stat-val">{{ pet.satiety }}/100</span>
+      </div>
+      <div class="stat-row">
+        <span class="stat-name">✨ Радость</span>
+        <div class="bar"><span style="width: {{ pet.joy }}%" class="bar-fill bar-joy"></span></div>
+        <span class="stat-val">{{ pet.joy }}/100</span>
+      </div>
+    </div>
+
+    <div class="pet-actions">
+      <form method="post" action="/pet/feed">
+        <button class="btn btn-warm" type="submit" {% if user.coins < 5 or pet.satiety >= 100 %}disabled{% endif %}
+          title="Покормить питомца за 5 монет">
+          🍲 Покормить · 5 🪙
+        </button>
+      </form>
+      <form method="post" action="/pet/play">
+        <button class="btn btn-ghost" type="submit" {% if pet.last_play_date == today %}disabled{% endif %}>
+          {% if pet.last_play_date == today %}🎾 Уже поиграли{% else %}🎾 Поиграть{% endif %}
+        </button>
+      </form>
+      <a class="btn btn-ghost" href="/shop">👒 Гардероб</a>
+    </div>
+    {% if user.coins < 5 and pet.satiety < 100 %}
+      <p class="hint">На корм не хватает монет — выполни задания ниже.</p>
+    {% endif %}
+  </article>
+
+  <article class="card budget-card state-{{ status.state }}">
+    <div class="budget-head">
+      <div>
+        <span class="eyebrow">Бюджет на сегодня</span>
+        <h2>
+          {% if status.state == 'over' %}
+            <span class="money-bad">{{ status.overspent|money }} ₽</span> <span class="h2-sub">перерасход</span>
+          {% else %}
+            <span class="money-good">{{ status.remaining|money }} ₽</span> <span class="h2-sub">осталось</span>
+          {% endif %}
+        </h2>
+      </div>
+      <form method="post" action="/limit" class="limit-form" title="Изменить дневной лимит">
+        <label for="daily_limit">Лимит, ₽/день</label>
+        <div class="limit-row">
+          <input id="daily_limit" type="number" name="daily_limit" min="1" step="10" value="{{ user.daily_limit|round|int }}" required>
+          <button class="btn btn-sm btn-ghost" type="submit">ОК</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="budget-numbers">
+      <span>Потрачено <b>{{ status.spent|money }} ₽</b></span>
+      <span>из {{ status.limit|money }} ₽</span>
+      <span class="budget-pct">{{ status.percent|round(0, 'floor')|int }}%</span>
+    </div>
+    <div class="budget-bar">
+      <span class="budget-fill" style="width: {{ [status.percent, 100]|min }}%"></span>
+    </div>
+
+    <form method="post" action="/expenses" class="expense-form">
+      <div class="form-row">
+        <label class="field field-amount">
+          <span>Сумма, ₽</span>
+          <input type="text" name="amount" inputmode="decimal" placeholder="250" required autocomplete="off">
+        </label>
+        <label class="field">
+          <span>Категория</span>
+          <select name="category" required>
+            {% for c in categories %}
+              <option value="{{ c.key }}">{{ c.emoji }} {{ c.name }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <label class="field field-note">
+          <span>Заметка <em>(необязательно)</em></span>
+          <input type="text" name="note" maxlength="200" placeholder="Например, обед в столовой" autocomplete="off">
+        </label>
+        <label class="field field-date">
+          <span>Дата</span>
+          <input type="date" name="spent_at" value="{{ today.isoformat() }}" max="{{ today.isoformat() }}">
+        </label>
+        <button class="btn btn-primary btn-add" type="submit">＋ Записать трату</button>
+      </div>
+    </form>
+    <div class="today-strip">
+      <span class="eyebrow">Сегодня записано: {{ today_expenses|length }}</span>
+      {% if today_expenses %}
+        <div class="today-list">
+          {% for e in today_expenses %}
+            {% set cat = category_map[e.category] %}
+            <div class="today-row">
+              <span class="today-cat">{{ cat.emoji }} {{ cat.name }}</span>
+              <span class="today-note">{{ e.note or 'Без заметки' }}</span>
+              <b class="today-amount">{{ e.amount|money }} ₽</b>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="hint">Пока ни одной траты за сегодня — питомец ждёт первых записей.</p>
+      {% endif %}
+    </div>
+  </article>
+</div>
+
+<div class="dash-grid lower">
+  <article class="card tasks-card">
+    <div class="card-head">
+      <div>
+        <span class="eyebrow">Ежедневные задания</span>
+        <h2>Монетки на обновки</h2>
+      </div>
+      <span class="pill pill-gold">🪙 <span data-coins>{{ user.coins }}</span></span>
+    </div>
+    <div class="task-list" role="list">
+      {% for t in tasks %}
+        <div class="task-item {% if t.claimed %}is-claimed{% elif t.done %}is-done{% endif %}" role="listitem" title="{{ t.description }}">
+          <span class="task-icon" aria-hidden="true">{{ icons.get(t.key, '⭐') }}</span>
+          <div class="task-body">
+            <div class="task-title">{{ t.title }}</div>
+            <div class="task-progress">{{ t.progress }}</div>
+          </div>
+          <div class="task-reward">
+            <span class="coin-reward">+{{ t.reward }} 🪙</span>
+            {% if t.claimed %}
+              <span class="task-state claimed">Получено ✓</span>
+            {% elif t.done %}
+              <form method="post" action="/tasks/{{ t.key }}/claim" data-claim-task="{{ t.key }}" data-claim-title="{{ t.title }}" data-api-url="/api/tasks/{{ t.key }}/claim">
+                <button class="btn btn-sm btn-primary" type="submit">Забрать</button>
+              </form>
+            {% else %}
+              <span class="task-state">В процессе</span>
+            {% endif %}
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+    <p class="hint tasks-hint">Наведи на задание, чтобы увидеть подробное условие. Награда — раз в день.</p>
+  </article>
+
+  <article class="card month-card">
+    <div class="card-head">
+      <div>
+        <span class="eyebrow">Текущий месяц</span>
+        <h2>Куда уходят деньги</h2>
+      </div>
+      <span class="pill pill-soft">{{ month_total|money }} ₽</span>
+    </div>
+    {% if month_categories %}
+      <ul class="cat-bars">
+        {% for c in month_categories %}
+          <li>
+            <div class="cat-bar-top">
+              <span>{{ c.emoji }} {{ c.name }}</span>
+              <span><b>{{ c.amount|money }} ₽</b> · {{ c.share }}%</span>
+            </div>
+            <div class="bar"><span class="bar-fill" style="width: {{ c.share }}%; background: {{ c.color }}"></span></div>
+          </li>
+        {% endfor %}
+      </ul>
+      <a class="link-more" href="/analytics">Подробная аналитика и прогноз →</a>
+    {% else %}
+      <div class="empty-note">
+        <span class="empty-emoji">📊</span>
+        <p>Запиши первые траты в этом месяце — здесь появится разбивка по категориям и главный виновник расходов.</p>
+      </div>
+    {% endif %}
+  </article>
+</div>
+
+<article class="card history-card" id="history">
+  <div class="card-head">
+    <div>
+      <span class="eyebrow">История расходов</span>
+      <h2>Последние траты</h2>
+    </div>
+    <div class="head-actions">
+      <a class="btn btn-sm btn-ghost" href="/export/expenses.csv">CSV</a>
+      <a class="btn btn-sm btn-ghost" href="/export/expenses.json">JSON</a>
+    </div>
+  </div>
+  {% if history %}
+    <div class="table-wrap">
+      <table class="expense-table">
+        <thead>
+          <tr>
+            <th>Дата</th>
+            <th>Категория</th>
+            <th>Заметка</th>
+            <th class="ta-right">Сумма</th>
+            <th aria-label="Действия"></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for e in history %}
+            {% set cat = category_map[e.category] %}
+            <tr>
+              <td class="td-date">{{ e.spent_at.strftime('%d.%m.%Y') }}</td>
+              <td>
+                <span class="cat-chip" style="--chip: {{ cat.color }}">
+                  {{ cat.emoji }} {{ cat.name }}
+                </span>
+              </td>
+              <td class="td-note">{{ e.note or '—' }}</td>
+              <td class="ta-right td-amount">{{ e.amount|money }} ₽</td>
+              <td class="ta-right">
+                <form method="post" action="/expenses/{{ e.id }}/delete" data-confirm="Удалить эту трату?">
+                  <button class="icon-btn" type="submit" title="Удалить трату" aria-label="Удалить трату">✕</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% if history|length >= 20 %}
+      <p class="hint">Показаны последние 20 трат — полная история доступна в экспорте CSV или JSON.</p>
+    {% endif %}
+  {% else %}
+    <div class="empty-note">
+      <span class="empty-emoji">🧾</span>
+      <p>История пока пуста. Добавь первую трату в форме выше — и она сразу появится здесь.</p>
+    </div>
+  {% endif %}
+</article>
+{% endblock %}

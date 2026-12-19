@@ -1,12 +1,18 @@
 # Python
-.ipynb_checkpoints/
+.venv/
+venv/
+env/
 __pycache__/
 *.py[cod]
 *.pyo
 .pytest_cache/
-.venv/
-venv/
-env/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Секреты и локальные данные
+.env
+data/*.db
+*.sqlite
 
 # Редакторы и ОС
 .vscode/

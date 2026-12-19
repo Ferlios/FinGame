@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+{% from "_pet.html" import pet_stage %}
+{% block title %}FinGame — записывай траты и расти питомца{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="hero-text">
+    <span class="eyebrow">Дневник трат + питомец-тамагочи</span>
+    <h1>Трать осознанно —<br>а <span class="hl">питомец</span> порадуется</h1>
+    <p class="lead">
+      Поставь дневной лимит, например <b>600 ₽</b>, и записывай расходы.
+      Плюша радуется, когда ты укладываешься в бюджет, грустит при перерасходе,
+      а за простые задания приносит монетки на шляпки, очки и шарфики.
+    </p>
+    <div class="hero-actions">
+      {% if user %}
+        <a class="btn btn-primary btn-lg" href="/dashboard">Открыть дневник</a>
+        <a class="btn btn-ghost btn-lg" href="/shop">Гардероб питомца</a>
+      {% else %}
+        <a class="btn btn-primary btn-lg" href="/register">Начать бесплатно</a>
+        <a class="btn btn-ghost btn-lg" href="/login">У меня уже есть аккаунт</a>
+      {% endif %}
+    </div>
+    <ul class="hero-points">
+      <li>Лимит на день и наглядный остаток</li>
+      <li>История трат и разбор по категориям</li>
+      <li>Задания, монетки и аксессуары для питомца</li>
+    </ul>
+  </div>
+  <div class="hero-art">
+    <div class="hero-card">
+      {{ pet_stage('happy', {'head': {'name': 'Шляпа-цилиндр', 'emoji': '🎩'}}, 'big') }}
+      <div class="float-chip chip-1">Лимит 600 ₽/день</div>
+      <div class="float-chip chip-2">Осталось 180 ₽ ✨</div>
+      <div class="float-chip chip-3">Выполнено задание: +15 🪙</div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-head">
+    <span class="eyebrow">Всё в одном месте</span>
+    <h2>Три привычки, которые меняют бюджет</h2>
+  </div>
+  <div class="feature-grid">
+    <article class="card feature">
+      <div class="feature-icon">💸</div>
+      <h3>Записывай траты за 5 секунд</h3>
+      <p>Сумма, категория и заметка. Приложение сохраняет историю и сразу показывает, сколько осталось от дневного лимита.</p>
+    </article>
+    <article class="card feature">
+      <div class="feature-icon">🐣</div>
+      <h3>Заботься о питомце</h3>
+      <p>Корми, играй и наряжай Плюшу. Он радуется, когда ты в лимите, и расстраивается, если бюджет перерасходован.</p>
+    </article>
+    <article class="card feature">
+      <div class="feature-icon">📊</div>
+      <h3>Понимай, куда уходят деньги</h3>
+      <p>Графики по категориям, динамика по дням и прогноз трат до конца месяца на pandas, numpy и matplotlib.</p>
+    </article>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-head">
+    <span class="eyebrow">Как это работает</span>
+    <h2>Четыре шага до осознанных трат</h2>
+  </div>
+  <ol class="steps">
+    <li class="card step">
+      <span class="step-num">1</span>
+      <h3>Задай лимит</h3>
+      <p>Например, 600 ₽ в день — можно менять в любой момент.</p>
+    </li>
+    <li class="card step">
+      <span class="step-num">2</span>
+      <h3>Записывай расходы</h3>
+      <p>Кофе, продукты, транспорт — всё попадает в историю и аналитику.</p>
+    </li>
+    <li class="card step">
+      <span class="step-num">3</span>
+      <h3>Выполняй задания</h3>
+      <p>Три траты за день, заметка к покупке, игра с питомцем — за это дают монетки.</p>
+    </li>
+    <li class="card step">
+      <span class="step-num">4</span>
+      <h3>Наряжай питомца</h3>
+      <p>Трать монетки на шляпы, короны, очки и шарфики в гардеробе.</p>
+    </li>
+  </ol>
+</section>
+
+<section class="section">
+  <div class="card mood-demo">
+    <div class="mood-copy">
+      <span class="eyebrow">Живая реакция</span>
+      <h2>Питомец чувствует твой бюджет</h2>
+      <p>Каждая записанная трата меняет настроение Плюши. В пределах лимита он сияет от радости, а при перерасходе опускает ушки и грустит — без осуждения, но с заботой о твоём кошельке.</p>
+    </div>
+    <div class="mood-pair">
+      <div class="mood-item">
+        {{ pet_stage('happy', {}, 'medium') }}
+        <span class="pill pill-green">В лимите — счастлив</span>
+      </div>
+      <div class="mood-item">
+        {{ pet_stage('sad', {}, 'medium') }}
+        <span class="pill pill-red">Перерасход — грустит</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="cta-band">
+  <div>
+    <h2>Начни вести дневник трат сегодня</h2>
+    <p>Бесплатно, без установки приложения: открывается в браузере. Демо-аккаунт: <b>demo</b> / <b>demo123</b>.</p>
+  </div>
+  {% if user %}
+    <a class="btn btn-lg btn-light" href="/dashboard">В дневник</a>
+  {% else %}
+    <a class="btn btn-lg btn-light" href="/register">Создать аккаунт</a>
+  {% endif %}
+</section>
+{% endblock %}

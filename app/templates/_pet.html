@@ -1,0 +1,58 @@
+{% macro pet_stage(mood='neutral', equipped={}, size='normal') %}
+<div class="pet-stage size-{{ size }} mood-{{ mood }}" aria-label="Питомец Плюша, настроение: {{ mood }}">
+  <div class="pet-shadow" aria-hidden="true"></div>
+  <svg class="pet-svg" viewBox="0 0 240 240" role="img" aria-hidden="true">
+    <path d="M55 78 C40 42 64 22 84 46 C90 54 92 66 90 76 Z" fill="#7fd6a4" stroke="#4fb383" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M185 78 C200 42 176 22 156 46 C150 54 148 66 150 76 Z" fill="#7fd6a4" stroke="#4fb383" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M120 44 C178 44 204 100 198 150 C192 198 160 214 120 214 C80 214 48 198 42 150 C36 100 62 44 120 44 Z" fill="#8ee0b0" stroke="#4fb383" stroke-width="4"/>
+    <ellipse cx="120" cy="168" rx="62" ry="42" fill="#d3f7e4" opacity="0.9"/>
+    <ellipse cx="78" cy="144" rx="12" ry="8" fill="#ff9db1" opacity="0.65"/>
+    <ellipse cx="162" cy="144" rx="12" ry="8" fill="#ff9db1" opacity="0.65"/>
+    {% if mood == 'happy' %}
+      <path d="M80 128 Q92 112 104 128" fill="none" stroke="#22303c" stroke-width="6.5" stroke-linecap="round"/>
+      <path d="M136 128 Q148 112 160 128" fill="none" stroke="#22303c" stroke-width="6.5" stroke-linecap="round"/>
+      <path d="M98 150 Q120 180 142 150 Z" fill="#3b2a33" stroke="#22303c" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M108 162 Q120 172 132 162 Q120 158 108 162 Z" fill="#ff8fa8"/>
+    {% elif mood == 'sad' %}
+      <path d="M78 118 L104 126" fill="none" stroke="#22303c" stroke-width="5" stroke-linecap="round"/>
+      <path d="M162 118 L136 126" fill="none" stroke="#22303c" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="92" cy="134" r="6" fill="#22303c"/>
+      <circle cx="148" cy="134" r="6" fill="#22303c"/>
+      <circle cx="94" cy="132" r="2" fill="#ffffff"/>
+      <circle cx="150" cy="132" r="2" fill="#ffffff"/>
+      <path d="M102 168 Q120 150 138 168" fill="none" stroke="#22303c" stroke-width="5.5" stroke-linecap="round"/>
+      <path d="M78 146 q-6 10 0 14 q6 -4 0 -14 Z" fill="#6fb8ea"/>
+    {% else %}
+      <circle cx="92" cy="130" r="7.5" fill="#22303c"/>
+      <circle cx="148" cy="130" r="7.5" fill="#22303c"/>
+      <circle cx="95" cy="127" r="2.6" fill="#ffffff"/>
+      <circle cx="151" cy="127" r="2.6" fill="#ffffff"/>
+      <path d="M104 156 Q120 166 136 156" fill="none" stroke="#22303c" stroke-width="5" stroke-linecap="round"/>
+    {% endif %}
+    <ellipse cx="98" cy="216" rx="20" ry="9" fill="#7fd6a4" stroke="#4fb383" stroke-width="3"/>
+    <ellipse cx="142" cy="216" rx="20" ry="9" fill="#7fd6a4" stroke="#4fb383" stroke-width="3"/>
+  </svg>
+  {% if equipped.get('side') %}
+    <span class="pet-acc acc-side" title="{{ equipped.get('side').name }}">{{ equipped.get('side').emoji }}</span>
+  {% endif %}
+  {% if equipped.get('head') %}
+    <span class="pet-acc acc-head" title="{{ equipped.get('head').name }}">{{ equipped.get('head').emoji }}</span>
+  {% endif %}
+  {% if equipped.get('face') %}
+    <span class="pet-acc acc-face" title="{{ equipped.get('face').name }}">{{ equipped.get('face').emoji }}</span>
+  {% endif %}
+  {% if equipped.get('neck') %}
+    {% set neck = equipped.get('neck') %}
+    {% if neck.key == 'scarf' %}
+      <svg class="pet-acc-scarf" viewBox="0 0 240 240" aria-hidden="true">
+        <path d="M55 178 C83 198 157 198 185 178 L191 193 C165 219 75 219 49 193 Z" fill="#f05a42" stroke="#b53a29" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M61 189 C88 206 152 206 179 189" fill="none" stroke="#cf4631" stroke-width="2.6" stroke-linecap="round" opacity="0.8"/>
+        <path d="M147 198 L167 202 L163 217 L143 213 Z" fill="#f05a42" stroke="#b53a29" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M150 207 L163 209 M149 212 L162 214" stroke="#ffd2b8" stroke-width="1.6" stroke-linecap="round" opacity="0.9"/>
+      </svg>
+    {% else %}
+      <span class="pet-acc acc-neck" title="{{ neck.name }}">{{ neck.emoji }}</span>
+    {% endif %}
+  {% endif %}
+</div>
+{% endmacro %}

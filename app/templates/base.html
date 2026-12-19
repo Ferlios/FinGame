@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="only light">
+  <meta name="theme-color" content="#fff8ec">
+  <title>{% block title %}FinGame — дневник трат и питомец{% endblock %}</title>
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+  <link rel="stylesheet" href="/static/css/style.css?v=20261219b">
+</head>
+<body>
+  <div class="bg-decor" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="container nav">
+      <a class="brand" href="/">
+        <span class="brand-mark">🐾</span>
+        <span>Fin<b>Game</b></span>
+      </a>
+      <nav class="nav-links" aria-label="Основная навигация">
+        <a href="/dashboard">Дневник</a>
+        <a href="/analytics">Аналитика</a>
+        <a href="/shop">Гардероб</a>
+        <a href="/about">Как это работает</a>
+      </nav>
+      <div class="nav-user">
+        {% if user %}
+          <span class="coin-chip" title="Виртуальные монеты">🪙 <span data-coins>{{ user.coins }}</span></span>
+          <span class="user-chip" title="Твой аккаунт">
+            <span class="avatar">{{ user.username[0]|upper }}</span>
+            <span>{{ user.username }}</span>
+          </span>
+          <a class="nav-exit" href="/logout">Выйти</a>
+        {% else %}
+          <a class="nav-link" href="/login">Войти</a>
+          <a class="btn btn-primary btn-sm" href="/register">Начать</a>
+        {% endif %}
+      </div>
+    </div>
+  </header>
+
+  <main class="container page">
+    {% if msg %}<div class="alert ok" role="status"><span>{{ msg }}</span><button class="alert-close" type="button" aria-label="Закрыть">×</button></div>{% endif %}
+    {% if error %}<div class="alert err" role="alert"><span>{{ error }}</span><button class="alert-close" type="button" aria-label="Закрыть">×</button></div>{% endif %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-row">
+      <div>
+        <span class="brand small"><span class="brand-mark">🐾</span> Fin<b>Game</b></span>
+        <p>Учебный проект по курсу Python 2026: FastAPI, SQLAlchemy, pandas, numpy, matplotlib.</p>
+      </div>
+      <div class="footer-links">
+        <a href="/about">Как это работает</a>
+        <a href="/analytics">Аналитика</a>
+        <a href="/docs">API /docs</a>
+        <a href="/api/health">Health</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/static/js/app.js?v=20261219b"></script>
+</body>
+</html>

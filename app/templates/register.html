@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Регистрация — FinGame{% endblock %}
+
+{% block content %}
+<section class="auth-wrap">
+  <div class="card auth-card">
+    <span class="eyebrow">Новый аккаунт</span>
+    <h1>Начни вести дневник</h1>
+    <p class="muted">Лимит по умолчанию — 600 ₽ в день. Тебя сразу ждут питомец Плюша и 20 стартовых монет.</p>
+    <form method="post" action="/register" class="form-stack">
+      <label class="field">
+        <span>Логин</span>
+        <input type="text" name="username" required minlength="3" maxlength="20" pattern="[A-Za-z0-9_]+" autocomplete="username" placeholder="латиница, цифры, _">
+      </label>
+      <label class="field">
+        <span>Пароль</span>
+        <input type="password" name="password" required minlength="6" autocomplete="new-password" placeholder="не короче 6 символов">
+      </label>
+      <label class="field">
+        <span>Повтори пароль</span>
+        <input type="password" name="password2" required minlength="6" autocomplete="new-password" placeholder="ещё раз">
+      </label>
+      <button class="btn btn-primary btn-block" type="submit">Создать аккаунт</button>
+    </form>
+    <p class="auth-note">Уже зарегистрирован? <a href="/login">Войти</a></p>
+  </div>
+</section>
+{% endblock %}
